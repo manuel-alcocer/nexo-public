@@ -180,3 +180,7 @@ SECRET_KEY=test POSTGRES_PASSWORD=nexo uv run manage.py test
 
 Cada etiqueta `v1.2.3` publica la imagen para amd64 y arm64 en `ghcr.io/manuel-alcocer/nexo-public`.
 Para usar una propia, `docker build -t <registro>/nexo .` y cambia `images` en `deploy/k8s/kustomization.yml`.
+
+## Licencia
+
+[MIT](LICENSE)
