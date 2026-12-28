@@ -1,0 +1,40 @@
+# Nexo trusts the X-Forwarded-Proto header, so only the reverse proxy may reach it.
+# Change the namespace if your Traefik is elsewhere (kube-system in k3s).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nexo
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: nexo
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: traefik
+          podSelector:
+            matchLabels:
+              app.kubernetes.io/name: traefik
+      ports:
+        - port: 8080
+          protocol: TCP
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: nexo-postgres
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: nexo-postgres
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: nexo
+      ports:
+        - port: 5432
+          protocol: TCP

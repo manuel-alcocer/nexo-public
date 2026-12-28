@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e19">
+  <title>Nexo · Iniciar sesión</title>
+  <link rel="icon" href="/devices.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/login.css">
+  <script defer src="/login.js"></script>
+</head>
+<body>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true">
+        <path stroke="#39d5ff" d="M5 30V10L34 30V10" fill="none" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M15 5l19 13M5 22l19 13" stroke="#7993ff" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#46ddff"><circle cx="5" cy="30" r="4"/><circle cx="34" cy="10" r="4"/></g>
+      </svg>Nexo</div>
+      <button id="theme" class="square" aria-label="Activar modo claro"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+    </div>
+  </header>
+  <main class="wrap">
+    <div id="map" class="panel">
+      <section class="login panel" aria-labelledby="loginTitle">
+        <div class="connections" aria-hidden="true">
+          <svg class="art"><use href="/devices.svg#ont"/></svg>
+          <svg viewBox="0 0 48 16">
+            <path class="track" d="M2 4H48M2 12H48"/>
+            <circle class="rx" cx="3" cy="4" r="2"/><circle class="tx" cx="3" cy="12" r="2"/>
+          </svg>
+          <div class="hub"><svg class="art"><use href="/devices.svg#shield"/></svg></div>
+          <svg viewBox="0 0 48 16">
+            <path class="track" d="M0 4H46M0 12H46"/>
+            <circle class="rx" cx="45" cy="4" r="2"/><circle class="tx" cx="45" cy="12" r="2"/>
+          </svg>
+          <svg class="art"><use href="/devices.svg#backup"/></svg>
+        </div>
+        <h1 id="loginTitle">Iniciar sesión</h1>
+        <p>Los administradores entran con su cuenta de Authentik. Como invitado solo puedes ver la topología.</p>
+        {% if failed %}
+        <p role="alert">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6m0 4h.01"/></svg>
+          No se pudo iniciar sesión. Comprueba que tu cuenta es de administrador y vuelve a intentarlo.
+        </p>
+        {% endif %}
+        <a href="{{ login_url }}">Iniciar sesión con Authentik<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></a>
+        <form method="post" action="/guest">
+          {% csrf_token %}
+          <button>Entrar como invitado</button>
+        </form>
+      </section>
+    </div>
+  </main>
+</body>
+</html>

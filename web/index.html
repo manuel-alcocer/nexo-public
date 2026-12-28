@@ -1,0 +1,361 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080e19">
+  <title>Nexo · Tráfico de red</title>
+  <link rel="icon" href="/devices.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/views.css">
+  <script defer src="/app.js"></script>
+  <script defer src="/inventory.js"></script>
+  {% if not guest %}<link rel="stylesheet" href="/dns.css">
+  <script defer src="/dns.js"></script>{% endif %}
+</head>
+<body{% if guest %} data-guest{% endif %}{% if wan %} data-wan{% endif %}>
+  <svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="wired" viewBox="0 0 24 24"><path d="M4 3h16v13h-4v3h-2v2h-4v-2H8v-3H4ZM8 7v3m4-3v3m4-3v3"/></symbol>
+    <symbol id="wireless" viewBox="0 0 24 24"><path d="M2 8a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 16a5 5 0 0 1 7 0"/><circle cx="12" cy="20" r="1"/></symbol>
+    <symbol id="down" viewBox="0 0 24 24"><path d="M12 4v16m-7-7 7 7 7-7"/></symbol>
+    <symbol id="up" viewBox="0 0 24 24"><path d="M12 20V4m-7 7 7-7 7 7"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M20.5 14.5A9 9 0 0 1 9.5 3.5a9 9 0 1 0 11 11Z"/></symbol>
+    <symbol id="refresh" viewBox="0 0 24 24"><path d="M20 5v6h-6M4 19v-6h6M4.5 9a8 8 0 0 1 15.4 1M4 14a8 8 0 0 0 15.4 1"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8Z"/></symbol>
+    <symbol id="expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></symbol>
+    <symbol id="shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5M4 15h5v5m6 0v-5h5"/></symbol>
+    <symbol id="network" viewBox="0 0 24 24"><rect x="9" y="2" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="16" y="16" width="6" height="6" rx="1"/><path d="M12 8v4M5 16v-4h14v4"/></symbol>
+    <symbol id="people" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-1a7 5 0 0 1 14 0v1M16 5a3.5 3.5 0 0 1 0 6.5M18 14a6 5 0 0 1 4 5v1"/></symbol>
+    <symbol id="open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+    <symbol id="list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.2M3 12h.2M3 19h.2" stroke-width="2.2"/></symbol>
+    <symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><ellipse cx="12" cy="12" rx="4" ry="9.5"/><path d="M2.5 12h19"/></symbol>
+    <symbol id="magnifier" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="pencil" viewBox="0 0 24 24"><path d="m4 15 12-12a2 2 0 0 1 3 0l2 2a2 2 0 0 1 0 3L9 20l-6 1Zm10-10 5 5"/></symbol>
+    <symbol id="trash" viewBox="0 0 24 24"><path d="M3 6h18M9 6V3h6v3m-10 0 1 15h12l1-15m-9 4v7m4-7v7"/></symbol>
+    <symbol id="source-manual" viewBox="0 0 24 24"><circle cx="12" cy="7" r="4"/><path d="M4 21v-2a8 5 0 0 1 16 0v2Z"/></symbol>
+    <symbol id="source-kubernetes" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm-9 5 9 5 9-5m-9 5v10"/></symbol>
+    <symbol id="source-dhcp" viewBox="0 0 24 24"><use href="#network"/></symbol>
+    <symbol id="source-dynamic" viewBox="0 0 24 24"><use href="#refresh"/></symbol>
+    <symbol id="source-registry" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12a8 3 0 0 0 16 0V6M4 12a8 3 0 0 0 16 0"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg viewBox="0 0 40 40" aria-hidden="true">
+        <path stroke="#39d5ff" d="M5 30V10L34 30V10" fill="none" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M15 5l19 13M5 22l19 13" stroke="#7993ff" stroke-width="4" stroke-linecap="round"/>
+        <g fill="#46ddff"><circle cx="5" cy="30" r="4"/><circle cx="34" cy="10" r="4"/></g>
+      </svg>Nexo</div>
+      <nav aria-label="Vistas"{% if guest %} hidden{% endif %}>
+        <button data-view="map" aria-pressed="true"><svg><use href="#network"/></svg>Topología</button>
+        <button data-view="table" aria-pressed="false"><svg><use href="#list"/></svg>Interfaces</button>
+        <button data-view="routes" aria-pressed="false">Ingress <small id="nr"></small></button>
+        <button data-view="services" aria-pressed="false">Servicios <small id="ns"></small></button>
+        <button data-view="dns" aria-pressed="false"{% if not internal_dns and not public_dns %} hidden{% endif %}>DNS</button>
+      </nav>
+      <div class="status">{% if guest %}<a id="signIn" href="/login">Iniciar sesión</a>{% endif %}<span id="live" role="status">Conectando</span><time id="updated"></time>
+        <button id="refreshButton" class="square" title="Actualizar métricas" aria-label="Actualizar métricas"><svg><use href="#refresh"/></svg></button>
+        <button id="theme" class="square" aria-label="Activar modo claro"><svg aria-hidden="true"><use href="#sun"/></svg></button>
+        <div class="actions">
+          <button id="motion" class="square" title="Pausar animación" aria-label="Pausar animación"><svg><use href="#pause"/></svg></button>
+          <button id="expandButton" class="square" title="Ampliar mapa" aria-label="Ampliar mapa"><svg><use href="#expand"/></svg></button>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section id="overview">
+      <h1 class="titlebar" hidden>Interfaces</h1>
+      <div id="map" class="panel" role="region" aria-label="Topología de red">
+        <div id="cluster">
+          <div class="clusterTitle"><svg><use href="/devices.svg#k8s"/></svg>Kubernetes</div>
+          <ul class="machines" aria-label="Nodos de Kubernetes">
+            <li><button data-key="orangepi5pro-01">
+              <span class="machineTitle"><svg class="board" aria-hidden="true"><use href="/devices.svg#board"/></svg><span>Orange Pi <b>5 Pro</b><small>8 GB RAM</small></span></span>
+              <span class="usage"></span><span class="rates"></span>
+            </button></li>
+            <li><button data-key="orangepi5plus-01">
+              <span class="machineTitle"><svg class="board" aria-hidden="true"><use href="/devices.svg#board"/></svg><span>Orange Pi <b>5 Plus</b><small>32 GB RAM</small></span></span>
+              <span class="usage"></span><span class="rates"></span>
+            </button></li>
+            <li><button data-key="ultron">
+              <span class="machineTitle"><svg class="board" aria-hidden="true"><use href="/devices.svg#board"/></svg><span>ODROID <b>H4 Ultra</b><small>32 GB RAM</small></span></span>
+              <span class="usage"></span><span class="rates"></span>
+            </button></li>
+          </ul>
+          <div class="branch" id="podsBranch">
+            <div class="leaves tunnels">
+              <button data-key="amule" data-site="amule/amule">aMule <span class="rates"></span></button>
+              <button data-key="qbittorrent" data-site="arr-stack/qbittorrent">qBittorrent <span class="rates"></span></button>
+            </div>
+          </div>
+          <div class="branch" id="externalBranch">
+            <div class="leaves">
+              <small>VPS Amule/Torrents</small>
+              <button data-service="nextcloud/nextcloud">Nextcloud</button>
+              <button data-service="arr-stack/jellyseerr-jopi5">Jellyseerr</button>
+              <small>Movistar</small>
+              <button data-service="jellyfin/jellyfin">Jellyfin j64</button>
+              <button data-service="jellyfin/jellyfin-opi5">Jellyfin jopi5</button>
+            </div>
+          </div>
+          <div class="branch" id="internalBranch">
+            <div class="leaves">
+              <button data-service="nextcloud/nextcloud">Nextcloud</button>
+              <button data-service="mail/roundcube">Roundcube</button>
+              <button data-service="jellyfin/jellyfin">Jellyfin j64</button>
+              <button data-service="jellyfin/jellyfin-opi5">Jellyfin jopi5</button>
+              <button data-service="amule/amule">aMule</button>
+              <button data-service="arr-stack/qbittorrent">qBittorrent</button>
+              <button data-namespace="arr-stack">Arr stack{% if not guest %} ↗{% endif %}</button>
+              <button data-service="home-assistant/home-assistant">Home Assistant</button>
+              <button data-service="music-assistant/music-assistant">Music Assistant</button>
+            </div>
+          </div>
+          <div class="branch" id="mailBranch">
+            <div class="leaves">
+              <small>Correo directo · Stalwart</small>
+              <button data-service="mail/stalwart-mail">SMTP / IMAP</button>
+              <button data-service="mail/clamav">ClamAV</button>
+              {% if not guest %}<button data-namespace="mail">Ver servicios de correo ↗</button>{% endif %}
+            </div>
+          </div>
+          <div class="shares">
+            <div class="share" role="group" aria-label="NAS 01">
+              <button id="share1" class="nfs" data-key="nfs-odroid-hc4-01" aria-label="Tráfico NFS del NAS 01">NFS</button>
+              <span class="disk" id="disk1"><svg aria-hidden="true"><use href="/devices.svg#hdd"/></svg>8 TB</span>
+              <button id="nasJopi" data-service="jellyfin/jellyfin-opi5">Jellyfin jopi5</button>
+              <span class="disk" id="disk2"><svg aria-hidden="true"><use href="/devices.svg#hdd"/></svg>1 TB</span>
+              <button id="nasArr" data-namespace="arr-stack">Arr stack{% if not guest %} ↗{% endif %}</button>
+            </div>
+            <div class="share" role="group" aria-label="NAS 02">
+              <button id="share2" class="nfs" data-key="nfs-odroid-hc4-02" aria-label="Tráfico NFS del NAS 02">NFS</button>
+              <span class="disk" id="disk3"><svg aria-hidden="true"><use href="/devices.svg#hdd"/></svg>8 TB</span>
+              <button id="nasJ64" data-service="jellyfin/jellyfin">Jellyfin j64</button>
+              <div class="dns">
+                <button id="recursor" data-key="recursor">PowerDNS Recursor</button>
+                <span class="dnsArrow" aria-hidden="true"></span>
+                <button id="auth" data-key="auth">PowerDNS Auth</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <section id="mesh" aria-label="Red mesh Mercusys Halo H3000X">
+          <button class="halo" id="halo1" data-unit="1" data-key="ether2">
+            <svg class="art" aria-hidden="true"><use href="/devices.svg#halo"/></svg>
+            <span class="floor">
+              <span class="uplink">Halo 1 <svg aria-hidden="true"><use href="#wired"/></svg> ether2</span>
+              <strong>Planta baja</strong><small>— clientes</small>
+              <span class="rates"></span>
+            </span>
+          </button>
+          <button class="halo" data-mesh="halo2" id="halo2" data-unit="2">
+            <svg class="art" aria-hidden="true"><use href="/devices.svg#halo"/></svg>
+            <span class="floor">
+              <span class="uplink">Halo 2 <svg aria-hidden="true"><use href="#wired"/></svg> switch-1</span>
+              <strong>Primera planta</strong><small>— clientes</small>
+              <span class="meshState">Sin datos</span>
+            </span>
+          </button>
+          <div class="backhaul" data-default="wireless" data-kind="wireless"><span><svg aria-hidden="true"><use href="#wireless"/></svg><span>Wi-Fi</span></span></div>
+          <div class="halo" data-unit="3">
+            <svg class="art" aria-hidden="true"><use href="/devices.svg#halo"/></svg>
+            <div class="floor">
+              <span class="uplink">Halo 3</span>
+              <strong>Segunda planta</strong><small>— clientes</small>
+            </div>
+          </div>
+        </section>
+        <svg id="cables" aria-hidden="true"></svg>
+        <div id="nodes"></div>
+        <section id="monthly" aria-label="Alimentación y consumo a la entrada del SAI">
+          <div class="ups">
+            <svg class="art" aria-hidden="true"><use href="/devices.svg#ups"/></svg>
+            <div>
+              <strong>SAI · Eaton 5E550I</strong>
+              <span class="supply"><svg aria-hidden="true"><use href="#up"/></svg>Alimenta el bloque y los 2 NAS</span>
+            </div>
+          </div>
+          <div class="powerReading" title="Potencia medida por el Tapo P110 antes del SAI">
+            <span>Entrada al SAI</span>
+            <strong id="inputWatts">— W</strong>
+          </div>
+          <div class="powerReading" title="Energía acumulada a la entrada del SAI">
+            <span id="meterPeriod">Este mes</span>
+            <strong id="wattHours">— kWh</strong>
+          </div>
+          <div class="powerReading" title="Coste acumulado de Home Assistant, con impuestos y sin términos fijos">
+            <span>Coste</span>
+            <strong id="euros">— €</strong>
+          </div>
+          <div class="powerReading" title="Estimación al cierre del mes según el gasto medio desde el inicio de la medición">
+            <span>Previsión</span>
+            <strong id="forecastEuros">— €</strong>
+          </div>
+        </section>
+      </div>
+      <div id="table" class="panel" hidden>
+        <table>
+          <thead><tr><th>Punto de medida</th><th>Origen</th><th class="rx">↓ Entrada</th><th class="tx">↑ Salida</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <section id="detail" aria-labelledby="target" hidden>
+      <div class="chartHead">
+        <div>
+          <h2 id="target"></h2>
+          <p id="source"></p>
+        </div>
+        <button id="closeChart" aria-label="Cerrar gráficas"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button>
+      </div>
+      <div id="wanControl" hidden>
+        <span id="wanState"></span>
+        <button id="testWan" aria-haspopup="dialog">Prueba de velocidad</button>
+        <button id="switchWan" aria-haspopup="dialog"></button>
+      </div>
+      <div class="chartTools">
+        <div class="period" role="group" aria-label="Historial">
+          <button data-range="15m">15 min</button><button data-range="1h" aria-pressed="true">1 h</button><button data-range="6h">6 h</button><button data-range="24h">24 h</button>
+        </div>
+        <span id="check"></span>
+      </div>
+      <div class="plots"></div>
+      <p id="description"></p>
+      <button id="pppoeTraffic" hidden>Ver tráfico de PPPoE Client →</button>
+      <button id="sharedTraffic" hidden>Ver tráfico compartido de switch-1 →</button>
+      <button id="fromTraefik" hidden>Ver Ingress y destinos →</button>
+    </section>
+    <section id="inventory" hidden>
+      <div class="titlebar"><h1 id="invTitle">Ingress</h1><span id="invState" role="status"></span></div>
+      <div class="filters">
+        <input type="search" id="search" placeholder="Buscar dominio, ruta, servicio, pod o IP…" aria-label="Buscar en el inventario">
+        <select id="namespace" aria-label="Namespace"></select>
+        <select id="filter" aria-label="Filtrar recursos"></select>
+      </div>
+      <div class="browser">
+        <div id="results" class="panel"></div>
+        <div id="inspector" class="panel"></div>
+      </div>
+    </section>
+    {% if not guest %}
+    <section id="dns" hidden>
+      <div class="titlebar"><h1>DNS</h1>
+        <div class="dnsTabs" role="group" aria-label="Apartados de DNS">
+          <button data-dns="internal" aria-pressed="true"{% if not internal_dns %} hidden{% endif %}>Interna</button>
+          <button data-dns="public" aria-pressed="false"{% if not public_dns %} hidden{% endif %}>Pública</button>
+          <button data-dns="blocked" aria-pressed="false"{% if not internal_dns or not blocklist %} hidden{% endif %}>Bloqueos <small id="blockedCount"></small></button>
+        </div>
+        <span id="dnsState" role="status"></span></div>
+      <div class="dnsBrowser">
+        <div id="dnsZones" class="panel">
+          <div class="filters">
+            <label class="lookup"><svg aria-hidden="true"><use href="#magnifier"/></svg>
+              <input type="search" id="zoneSearch" placeholder="Buscar zona…" aria-label="Buscar zona">
+            </label>
+          </div>
+          <div id="zoneList"></div>
+        </div>
+        <div id="dnsRecords" class="panel">
+          <div class="zoneHead">
+            <svg aria-hidden="true"><use href="#globe"/></svg>
+            <h2 id="zoneName"></h2>
+            <button id="newRecord" hidden><svg aria-hidden="true"><use href="#plus"/></svg>Nuevo registro</button>
+          </div>
+          <div class="filters">
+            <label class="lookup"><svg aria-hidden="true"><use href="#magnifier"/></svg>
+              <input type="search" id="recordSearch" placeholder="Buscar nombre o valor…" aria-label="Buscar registro">
+            </label>
+            <select id="recordType" aria-label="Filtrar por tipo"></select>
+            <select id="recordSource" aria-label="Filtrar por origen">
+              <option value="">Todos los orígenes</option>
+              <option value="manual">Manual</option>
+              <option value="kubernetes">Kubernetes</option>
+              <option value="dhcp">DHCP</option>
+              <option value="dynamic">Dinámico</option>
+              <option value="registry">Control de ExternalDNS</option>
+            </select>
+          </div>
+          <div id="recordList"></div>
+        </div>
+      </div>
+      <div id="dnsBlocked" class="panel" hidden>
+        <p>Estos dominios de publicidad y rastreo, con sus subdominios, no se abren en la red de casa.</p>
+        <div class="filters">
+          <label class="lookup"><svg aria-hidden="true"><use href="#magnifier"/></svg>
+            <input type="search" id="blockedSearch" placeholder="Buscar dominio…" aria-label="Buscar dominio bloqueado">
+          </label>
+        </div>
+        <ul id="blockedList"></ul>
+      </div>
+    </section>
+    {% endif %}
+  </main>
+  <dialog id="wanDialog" aria-labelledby="wanTitle" aria-describedby="wanMessage">
+    <h2 id="wanTitle"></h2>
+    <p id="wanMessage" role="status"></p>
+    <dl id="speedResult" hidden>
+      <div class="rx">
+        <dt>↓ Bajada estimada</dt>
+        <dd id="speedDown"><span id="speedBytes"></span> <span id="speedBits"></span></dd>
+      </div>
+      <div><dt>Latencia</dt><dd id="speedLatency"></dd></div>
+    </dl>
+    <div>
+      <button id="cancelWan" autofocus>Cancelar</button>
+      <button id="confirmWan" hidden>Confirmar cambio</button>
+    </div>
+  </dialog>
+  {% if not guest %}
+  <dialog id="recordDialog" aria-labelledby="recordTitle">
+    <form id="recordForm" autocomplete="off">
+      <h2 id="recordTitle"></h2>
+      <p id="recordWarning" hidden></p>
+      <fieldset id="recordFields">
+        <label>Nombre <span class="affix"><input id="fieldName" placeholder="@" spellcheck="false" autocapitalize="off"><span id="fieldZone"></span></span></label>
+        <label>Tipo <select id="fieldType"></select></label>
+        <label>TTL (segundos) <input id="fieldTtl" type="number" min="1" max="604800" list="ttlOptions" required></label><datalist id="ttlOptions"></datalist>
+        <label id="valuesLabel">Valores <textarea id="fieldValues" rows="3" spellcheck="false" autocapitalize="off" aria-describedby="valuesHint" required></textarea></label>
+        <p id="valuesHint"></p>
+      </fieldset>
+      <p id="recordError" role="alert" hidden></p>
+      <div class="dialogActions">
+        <button type="button" id="cancelRecord">Cancelar</button>
+        <button type="submit" id="saveRecord">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+  {% endif %}
+  <dialog id="help" aria-labelledby="help-title">
+    <form method="dialog"><button class="square" aria-label="Cerrar">×</button></form>
+    <h2 id="help-title">Cómo leer el mapa</h2>
+    <p>Haz clic o toca un punto para ver sus gráficas. Para cerrar la tarjeta, vuelve a pulsar el mismo punto, usa la cruz o pulsa Esc. El icono junto a un servicio abre su web en otra pestaña.</p>
+    <p><b class="rx">↓ Entrada</b> y <b class="tx">↑ Salida</b> se miden en el equipo indicado. Un guion indica que falta la medición.</p>
+    <p>Todo el tráfico entre Internet y la red de casa pasa por la ONT de Movistar o el ZTE MU5001 5G y por el MikroTik. Los túneles WireGuard usan esos mismos enlaces.</p>
+    <p>CPU y RAM indican el uso de todo el equipo. La CPU de los nodos y los NAS es la media de cinco minutos. El MikroTik indica su última lectura. La RAM muestra el porcentaje en uso y los GB indican la capacidad instalada.</p>
+    <p>Cada sentido con tráfico muestra un pulso. Con la media de los últimos cinco minutos, el pulso avanza muy despacio hasta 10 kb/s y alcanza su velocidad normal a partir de 1 Mb/s. Un paquete puede pasar por varios medidores, así que sus cifras se solapan.</p>
+    <h3>Rutas de acceso</h3>
+    <ul>
+      <li>La marca <b>Activa</b> bajo la ONT o el ZTE indica la ruta IPv4 predeterminada de la tabla principal del MikroTik. Los túneles y las reglas de encaminamiento específicas pueden usar otras rutas.</li>
+      {% if not guest %}
+      <li>Pulsa la <b>ONT Movistar</b> para ver «Conmutar a ZTE 5G» o el <b>ZTE</b> para ver «Conmutar a la ONT». Solo los administradores de Authentik pueden confirmar el cambio. La otra línea queda como respaldo.</li>
+      <li>«Prueba de velocidad» mide desde el MikroTik la línea que has pulsado, aunque esté en reserva. Requiere confirmación de administrador.</li>
+      {% endif %}
+      <li>El <b>VPS Amule/Torrents</b> (vps1) envía la web pública a Traefik y el correo de respaldo a Stalwart por WireGuard. aMule y qBittorrent tienen sus propios túneles.</li>
+      <li><b>VPS SMTP Only</b> recibe y envía el correo principal de Stalwart por wg-smtp.</li>
+      <li><b>Movistar</b> es la conexión principal. La entrada directa por fibra sirve a Jellyfin y a la VPN del móvil. El ZTE MU5001 5G es el enlace de respaldo.</li>
+      <li><b>Traefik</b> comparte dos pods entre sus servicios interno y externo. Los medidores separan las peticiones y respuestas HTTP por punto de entrada. Los botones muestran los servicios destacados.{% if not guest %} En Ingress está la lista completa.{% endif %}</li>
+      <li><b>Jellyfin</b> muestra las cuentas distintas con actividad en los 60 segundos previos a la última medición. Incluye la navegación por la biblioteca. Cada servidor tiene su propio contador y repite el mismo total en sus accesos y su NAS.</li>
+      <li><b>VPN de pods</b> mide las descargas por túnel. Las interfaces web usan Traefik interno. Selecciona cada túnel para ver su historial.</li>
+      <li><b>Mail stack</b> mide el pod de Stalwart. Roundcube entra por Traefik interno y SMTP llega al servicio de correo directamente.</li>
+      <li>En la primera planta, <b>switch-1</b> conecta el MikroTik con el Halo y con <b>switch-2</b>. Los tres nodos de Kubernetes están en switch-2. De él sale el cable a <b>switch-3</b>, donde están ambos NAS. La gráfica de ether5 mide el enlace compartido entre el MikroTik y switch-1.</li>
+      <li><b>Entrada al SAI</b> muestra la potencia del Tapo P110 en W y la energía acumulada en kWh. El enchufe está antes del SAI y mide tanto su consumo propio como el de los equipos que alimenta, incluidos los tres nodos y los dos NAS. El importe verde es el coste acumulado de Home Assistant. El rojo estima el total al cierre del mes si se mantiene el ritmo de gasto desde la fecha indicada. La previsión aparece tras una hora de medición.</li>
+      <li><b>NAS</b> muestra la interfaz completa. Cada botón NFS muestra las escrituras y lecturas de todos los discos y clientes del NAS. Los tamaños indican la capacidad de los discos.</li>
+      <li><b>Red local</b> y VPN acceden a Traefik por websecure.{% if not guest %} En Interfaces puedes comparar sus cifras con las de los accesos externos.{% endif %}</li>
+      <li><b>PowerDNS</b> funciona en el NAS 02. La flecha indica las consultas de zonas locales del Recursor a Auth. Cada gráfica mide la actividad total de su servicio.</li>
+    </ul>
+  </dialog>
+</body>
+</html>

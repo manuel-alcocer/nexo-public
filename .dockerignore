@@ -1,0 +1,9 @@
+*
+!apps
+!config
+!web
+!manage.py
+!gunicorn.conf.py
+!pyproject.toml
+!uv.lock
+**/__pycache__

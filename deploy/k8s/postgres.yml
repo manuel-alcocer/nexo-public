@@ -1,0 +1,73 @@
+# Accounts and sessions. To use another PostgreSQL, remove this file from
+# kustomization.yml and set POSTGRES_HOST, POSTGRES_USER and POSTGRES_DB in nexo.env.
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: nexo-postgres
+spec:
+  serviceName: nexo-postgres
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nexo-postgres
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nexo-postgres
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      containers:
+        - name: postgres
+          image: postgres:17
+          env:
+            - name: POSTGRES_USER
+              value: nexo
+            - name: POSTGRES_DB
+              value: nexo
+            # Only used when the volume is empty
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: nexo
+                  key: POSTGRES_PASSWORD
+            - name: PGDATA
+              value: /var/lib/postgresql/data/pgdata
+          ports:
+            - name: postgres
+              containerPort: 5432
+          readinessProbe:
+            exec:
+              # Over TCP: the server of the first start only listens on its socket
+              command: [pg_isready, -h, 127.0.0.1, -U, nexo]
+            periodSeconds: 5
+          resources:
+            requests:
+              cpu: 10m
+              memory: 64Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql/data
+  volumeClaimTemplates:
+    - metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexo-postgres
+spec:
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: nexo-postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres

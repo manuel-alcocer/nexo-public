@@ -1,0 +1,22 @@
+# Copy nexo.env.example to nexo.env and secrets.env.example to secrets.env first.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: nexo
+resources:
+  - namespace.yml
+  - rbac.yml
+  - postgres.yml
+  - nexo.yml
+  - ingress.yml
+  - networkpolicy.yml
+
+configMapGenerator:
+  - name: nexo
+    envs: [nexo.env]
+secretGenerator:
+  - name: nexo
+    envs: [secrets.env]
+
+images:
+  - name: ghcr.io/manuel-alcocer/nexo-public
+    newTag: v1.0.0

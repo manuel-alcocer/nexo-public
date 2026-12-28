@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+.venv/
+# Your configuration and passwords
+deploy/k8s/nexo.env
+deploy/k8s/secrets.env

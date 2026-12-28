@@ -1,0 +1,81 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nexo
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: nexo
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: nexo
+    spec:
+      serviceAccountName: nexo
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65534
+        runAsGroup: 65534
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Fails and is tried again until PostgreSQL answers
+        - name: migrate
+          image: ghcr.io/manuel-alcocer/nexo-public
+          command: [/bin/sh, -c, python manage.py migrate --noinput && python manage.py clearsessions]
+          envFrom: &env
+            - configMapRef:
+                name: nexo
+            - secretRef:
+                name: nexo
+          resources: &resources
+            requests:
+              cpu: 10m
+              memory: 96Mi
+            limits:
+              memory: 256Mi
+          securityContext: &security
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+      containers:
+        - name: nexo
+          image: ghcr.io/manuel-alcocer/nexo-public
+          envFrom: *env
+          ports:
+            - name: http
+              containerPort: 8080
+          readinessProbe:
+            httpGet: &health
+              path: /healthz
+              port: http
+              httpHeaders:
+                - name: Host
+                  value: localhost
+          livenessProbe:
+            httpGet: *health
+            initialDelaySeconds: 15
+            timeoutSeconds: 5
+          resources: *resources
+          securityContext: *security
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: tmp
+          emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nexo
+spec:
+  selector:
+    app.kubernetes.io/name: nexo
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http

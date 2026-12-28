@@ -1,0 +1,52 @@
+body { min-height:100vh; min-height:100dvh; display:grid; grid-template-rows:auto 1fr }
+.bar { justify-content:space-between }
+.brand::after, #map::before { display:none }
+@media (max-width:760px) {
+  .bar { height:52px }
+}
+
+main { display:grid }
+#map {
+  height:auto; min-height:0; display:grid; place-items:center;
+  padding:24px clamp(8px, 3vw, 32px);
+}
+.login {
+  width:min(100%, 430px); padding:32px clamp(16px, 6vw, 32px) 20px;
+  text-align:center; box-shadow:0 16px 48px #02071233;
+}
+[data-theme="light"] .login { box-shadow:0 16px 48px #15395b1a }
+.connections {
+  display:grid; grid-template-columns:22% 16% 24% 16% 22%; align-items:center;
+  max-width:284px; margin:16px auto 30px;
+}
+.connections svg { width:100%; height:auto }
+.connections .art { aspect-ratio:1 }
+.connections .hub { position:relative; width:100%; height:auto; aspect-ratio:1; display:grid; place-items:center }
+.login p { margin-top:10px; color:var(--muted); line-height:1.55; text-wrap:balance }
+.login [role="alert"] {
+  display:flex; gap:9px; margin-top:18px; padding:12px; text-align:left; text-wrap:pretty;
+  font-size:14px; color:#ffbf78; background:#e8894214; border:1px solid #e8894259; border-radius:9px;
+}
+.login [role="alert"] svg { margin-top:2px }
+[data-theme="light"] .login [role="alert"] { color:#9c4b03 }
+.login button {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  width:fit-content; margin:10px auto 0; min-height:40px; padding:8px;
+  font-size:14px; font-weight:550; color:var(--muted); text-decoration:none; border-radius:9px;
+}
+.login button:hover { color:var(--text); text-decoration:underline; text-underline-offset:3px }
+.login :is(a,button):focus-visible { outline:2px solid var(--rx); outline-offset:3px }
+.login a {
+  display:flex; align-items:center; justify-content:center; gap:9px;
+  margin-top:24px; min-height:46px; padding:8px; font-size:14px; font-weight:600;
+  background:var(--rx); color:var(--bg); text-decoration:none; border-radius:9px;
+}
+.login a:hover { filter:brightness(1.1) }
+@media (max-height:660px) {
+  main { padding-bottom:10px }
+  #map { margin-top:10px; padding-block:12px }
+  .login { padding-block:16px 8px }
+  .connections { margin-bottom:20px }
+  .login [role="alert"] { margin-top:12px }
+  .login a { margin-top:16px }
+}
