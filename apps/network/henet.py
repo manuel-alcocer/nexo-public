@@ -150,7 +150,7 @@ class Panel:
                 self.cache[zone] = rows, time.monotonic()
                 return rows
         logger.error("he.net: the page of %s has an unknown layout", zone)
-        raise Refused("La página de he.net ha cambiado y Nexo no puede leerla.", 503)
+        raise Refused("La página de he.net ha cambiado y ArenaScope no puede leerla.", 503)
 
     def serial(self, zone):
         """The serial number that he.net publishes, or None."""

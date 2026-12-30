@@ -22,14 +22,14 @@ button { justify-content: center; gap: 9px }
 button:focus-visible,select:focus-visible { outline: 2px solid var(--rx); outline-offset: 3px }
 button:hover { color: var(--text) }
 svg { width: 18px; height: 18px; flex-shrink: 0 }
-svg:not(.art,#cables,.brand svg,.clusterTitle svg,.graph svg) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+svg:not(.art,#cables,.clusterTitle svg,.graph svg) { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .rx { color: var(--rx) }
 .tx { color: var(--tx) }
 .wrap { width: min(91%, 1510px); margin-inline: auto }
 header { background: #0b1321; border-bottom: 1px solid var(--line) }
 .bar { height: 70px }
 .brand { font-size: 24px; font-weight: 700; gap: 10px; letter-spacing: -.8px }
-.brand svg { width: 34px; height: 34px }
+.brand::before { content:''; width:36px; height:36px; flex:none; background:url(/arenascope-logo.svg) center/contain no-repeat }
 .brand::after { content: ''; height: 25px; width: 1px; margin: 0 34px 0 23px; background: #29364a }
 nav { height: 100%; gap: 32px }
 nav button { height: 100%; color: var(--muted); font-weight: 550; font-size: 14px; border-bottom: 2px solid transparent; padding: 3px 3px 0 }
@@ -256,7 +256,7 @@ tbody tr.selected button { color: var(--rx) }
   .wrap { width: 94% }
   .bar { height: 92px; flex-wrap: wrap }
   .brand { height: 52px; font-size: 21px }
-  .brand svg { width: 28px }
+  .brand::before { width:30px; height:30px }
   .brand::after { display: none }
   nav { order: 3; height: 40px; width: 100%; gap: 25px }
   nav button { font-size: 13px; padding: 0 3px 6px }
@@ -603,7 +603,7 @@ button.halo:is(:hover,.selected) strong { color:var(--rx) }
 }
 [data-theme="light"] header { background:var(--surface) }
 [data-theme="light"] .brand::after { background:var(--line) }
-[data-theme="light"] .brand svg { filter:saturate(140%) brightness(.83) }
+[data-theme="light"] .brand::before { background-image:url(/arenascope-logo-light.svg) }
 [data-theme="light"] .square { background:#f6f9ff; border-color:var(--line); color:#345472 }
 [data-theme="light"] .square:hover,[data-theme="light"] tbody tr:is(:hover,.selected) { background:#e2eefc }
 [data-theme="light"] .panel,[data-theme="light"] dialog { border-color:var(--line) }

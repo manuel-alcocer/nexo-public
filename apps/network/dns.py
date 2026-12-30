@@ -220,7 +220,7 @@ def change(zone_name, body, user, server=INTERNAL):
     except (KeyError, TypeError):
         raise Refused("La petición no es válida.") from None
     if kind not in server.types:
-        raise Refused("Nexo no puede cambiar este tipo de registro.")
+        raise Refused("ArenaScope no puede cambiar este tipo de registro.")
     if type(ttl) is not int or not 1 <= ttl <= MAX_TTL:
         raise Refused(f"El TTL debe estar entre 1 y {MAX_TTL} segundos.")
     if server.ttls and values and ttl not in server.ttls:
@@ -231,7 +231,7 @@ def change(zone_name, body, user, server=INTERNAL):
     if not can_edit(data):
         raise Refused("Esta zona es una copia o un bloqueo y no se puede cambiar aquí.", 403)
     if kind == "NS" and name == apex:
-        raise Refused("Los servidores de nombres de la zona no se cambian desde Nexo.", 403)
+        raise Refused("Los servidores de nombres de la zona no se cambian desde ArenaScope.", 403)
     rrsets = {(rrset["name"], rrset["type"]): rrset for rrset in data["rrsets"]}
     current = rrsets.get((name, kind))
     if current and any(HERITAGE in record["content"] for record in current["records"]):

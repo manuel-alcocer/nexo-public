@@ -1,4 +1,9 @@
-# Nexo
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="web/arenascope-logo.svg">
+  <img src="web/arenascope-logo-light.svg" alt="" width="96" height="96">
+</picture>
+
+# ArenaScope
 
 Panel para una red doméstica con Kubernetes. Muestra en un mapa el tráfico en directo desde Internet
 hasta cada servicio, y permite consultar los Ingress, editar los DNS y cambiar la salida a Internet.
@@ -15,7 +20,9 @@ hasta cada servicio, y permite consultar los Ingress, editar los DNS y cambiar l
 > El mapa describe una instalación concreta. Las secciones de Ingress, Servicios y DNS funcionan en
 > cualquier clúster, pero para que la topología sea la tuya hay que [editar el código](#adaptar-el-mapa).
 
-La interfaz está en español.
+La interfaz está en español. Las capturas son de la demo con el nombre anterior, Nexo.
+El repositorio, la imagen de contenedor y los nombres de configuración conservan `nexo`
+para mantener la compatibilidad con las instalaciones existentes.
 
 ## Probarlo sin clúster
 
@@ -81,7 +88,7 @@ Para probarlo antes de tener el dominio, pon `PUBLIC_ORIGIN=http://localhost:808
 `kubectl -n nexo port-forward service/nexo 8080` y abre <http://localhost:8080>.
 
 Para actualizar, cambia `newTag` en `kustomization.yml` y vuelve a aplicar. Las migraciones se ejecutan
-al arrancar el pod. Si cambias `nexo.env` o `secrets.env`, aplicar de nuevo reinicia Nexo solo. La
+al arrancar el pod. Si cambias `nexo.env` o `secrets.env`, aplicar de nuevo reinicia ArenaScope solo. La
 excepción es `POSTGRES_PASSWORD`: PostgreSQL solo la lee al crear el volumen, así que después hay que
 cambiarla también con `ALTER ROLE`.
 
@@ -99,7 +106,7 @@ cambiarla también con `ALTER ROLE`.
 
 | Variable | Uso | Por defecto |
 | --- | --- | --- |
-| `PUBLIC_ORIGIN` | Dirección con la que se abre Nexo. Solo desde ella se aceptan cambios | `https://nexo.example.com` |
+| `PUBLIC_ORIGIN` | Dirección con la que se abre ArenaScope. Solo desde ella se aceptan cambios | `https://nexo.example.com` |
 | `ALLOWED_HOSTS` | Otros nombres admitidos, separados por comas | |
 | `SECRET_KEY` | Firma de las sesiones | Obligatoria |
 | `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | Base de datos | `127.0.0.1`, `5432`, `nexo`, `nexo` |
@@ -116,19 +123,19 @@ cambiarla también con `ALTER ROLE`.
 ### DNS interna
 
 Activa la API de PowerDNS (`api=yes`, `api-key`, `webserver-address` y `webserver-allow-from`) para que
-la alcancen los pods. La clave da acceso total al servidor. Nexo solo la usa para editar registros: no
+la alcancen los pods. La clave da acceso total al servidor. ArenaScope solo la usa para editar registros: no
 crea ni borra zonas, y no toca el SOA ni los NS de la zona.
 
 La columna Origen reconoce los registros de ExternalDNS por su TXT de control y los del DHCP por un
 comentario de PowerDNS con la cuenta `mikrotik`. Su dueño puede deshacer lo que cambies en ellos.
 
 Una lista de bloqueo se espera como una zona por dominio, con un comodín CNAME a `DNS_SINKHOLE`.
-Nexo la muestra aparte y sin permitir cambios.
+ArenaScope la muestra aparte y sin permitir cambios.
 
 ### DNS pública en he.net
 
-he.net no tiene API, así que Nexo entra en su panel web con tu usuario y tu contraseña. Esas credenciales
-dan acceso a toda la cuenta. Un guardado tarda varios segundos, y Nexo vuelve a leer la zona para
+he.net no tiene API, así que ArenaScope entra en su panel web con tu usuario y tu contraseña. Esas credenciales
+dan acceso a toda la cuenta. Un guardado tarda varios segundos, y ArenaScope vuelve a leer la zona para
 comprobar que ha quedado como pediste. Si he.net cambia sus páginas, esta parte dejará de funcionar.
 
 Las zonas leídas se guardan en memoria mientras no cambie el número de serie de su SOA, como mucho 10
@@ -137,10 +144,10 @@ minutos. Para consultarlo, el pod necesita llegar a `ns1.he.net` por el puerto 5
 ## Seguridad
 
 - **Cualquiera que llegue a la página puede entrar como invitado** y ver la topología, sus gráficas y la
-  dirección de los servicios del mapa. Publica Nexo solo en tu red o tu VPN si eso te importa.
+  dirección de los servicios del mapa. Publica ArenaScope solo en tu red o tu VPN si eso te importa.
 - `/api/traffic/{15m,1h,6h,24h}` responde sin sesión, para poder usarla desde otras pantallas.
 - Los administradores vuelven a pasar por Authentik cada 24 horas, y cada hora para guardar DNS o cambiar de línea.
-- Nexo confía en `X-Forwarded-Proto`. Mantén la NetworkPolicy, y comprueba que tu CNI las aplica.
+- ArenaScope confía en `X-Forwarded-Proto`. Mantén la NetworkPolicy, y comprueba que tu CNI las aplica.
 - El permiso en Kubernetes es solo de lectura: servicios, EndpointSlices, Ingress e IngressRoute.
 
 ## Adaptar el mapa

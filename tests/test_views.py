@@ -25,7 +25,9 @@ class OpenTests(SimpleTestCase):
     def test_open_pages_and_headers(self):
         for path, kind in (("/style.css", "text/css"), ("/views.css", "text/css"),
                            ("/login", "text/html"), ("/login.css", "text/css"),
-                           ("/login.js", "text/javascript"), ("/devices.svg", "image/svg+xml"), ("/healthz", "text/plain")):
+                           ("/login.js", "text/javascript"), ("/devices.svg", "image/svg+xml"),
+                           ("/arenascope-logo.svg", "image/svg+xml"), ("/arenascope-logo-light.svg", "image/svg+xml"),
+                           ("/healthz", "text/plain")):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200, path)
             self.assertEqual(response["Content-Type"], kind + "; charset=utf-8")
@@ -55,6 +57,17 @@ class AdminTests(TestCase):
         session = self.client.session
         session[SIGNED_IN_AT] = int(time.time()) - age
         session.save()
+
+    def test_brand_on_login_and_map(self):
+        login = self.client.get("/login")
+        self.client.post("/guest")
+        guest = self.client.get("/")
+        self.sign_in()
+        for page in (login, guest, self.client.get("/")):
+            self.assertContains(page, "<title>ArenaScope ·")
+            self.assertContains(page, '<div class="brand">ArenaScope</div>')
+            for logo in ("arenascope-logo.svg", "arenascope-logo-light.svg"):
+                self.assertContains(page, f'rel="icon" href="/{logo}"')
 
     def test_optional_parts_are_hidden_until_configured(self):
         self.sign_in()

@@ -1,6 +1,6 @@
 # Pasarela de la salida a Internet
 
-Nexo no tiene credenciales del router. Para cambiar de línea o medir su velocidad llama a una
+ArenaScope no tiene credenciales del router. Para cambiar de línea o medir su velocidad llama a una
 pasarela HTTP, que es la única que habla con él. Este repositorio no incluye ninguna. Si dejas
 `GATEWAY_URL` vacío, los controles no aparecen.
 
@@ -18,8 +18,8 @@ no se activó. Cualquier otro código se muestra como falta de comunicación.
 
 ## Token
 
-Nexo lee el token de `/secrets/gateway/token`. Kubernetes puede crear y renovar uno para la cuenta
-de servicio de Nexo, que la pasarela valida con la API `TokenReview`. Añade a `deploy/k8s/nexo.yml`:
+ArenaScope lee el token de `/secrets/gateway/token`. Kubernetes puede crear y renovar uno para la cuenta
+de servicio de ArenaScope, que la pasarela valida con la API `TokenReview`. Añade a `deploy/k8s/nexo.yml`:
 
 ```yaml
           volumeMounts:

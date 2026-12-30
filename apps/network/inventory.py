@@ -69,7 +69,7 @@ HALO_UNITS = {"Living room": "1", "Bedroom": "2", "Azotea": "3"}
 
 
 def halo_query(metric="halo_node_clients"):
-    # Join inside Prometheus. Nexo needs no hardware addresses or client records.
+    # Join inside Prometheus. ArenaScope needs no hardware addresses or client records.
     match = 'job="halo-exporter",namespace="monitoring"'
     up = f'halo_up{{{match}}}'
     return (f'max by (name, parent_name, backhaul) ('

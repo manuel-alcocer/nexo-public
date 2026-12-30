@@ -25,7 +25,8 @@ logger = logging.getLogger(__name__)
 ASSETS = {"style.css": "text/css", "views.css": "text/css",
           "app.js": "text/javascript", "inventory.js": "text/javascript",
           "dns.css": "text/css", "dns.js": "text/javascript",
-          "login.css": "text/css", "login.js": "text/javascript", "devices.svg": "image/svg+xml"}
+          "login.css": "text/css", "login.js": "text/javascript", "devices.svg": "image/svg+xml",
+          "arenascope-logo.svg": "image/svg+xml", "arenascope-logo-light.svg": "image/svg+xml"}
 
 # They describe the home network. The sign-in page needs the other files.
 PRIVATE_ASSETS = ("app.js", "inventory.js")
@@ -173,7 +174,7 @@ def wan_status(request):
 
 
 # Origin and a header naming the action protect the POST. Another site can send
-# neither, as the header needs a CORS preflight that Nexo never grants.
+# neither, as the header needs a CORS preflight that ArenaScope never grants.
 @csrf_exempt
 @require_http_methods(["GET", "POST"])
 @admin_required(settings.WAN_SIGN_IN_MAX_AGE)

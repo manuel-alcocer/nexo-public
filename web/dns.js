@@ -8,7 +8,7 @@ const valueHints = {
   CNAME: 'Un solo destino, por ejemplo nas.example.com.', ALIAS: 'Un solo destino. Sirve también para la raíz de la zona.', PTR: 'El nombre completo del equipo.',
   MX: 'Prioridad y servidor, uno por línea: 10 mail.example.com', NS: 'Un servidor de nombres por línea.',
   SRV: 'Prioridad, peso, puerto y destino: 0 1 443 mail.example.com',
-  TXT: 'Un texto por línea. Nexo añade las comillas.', CAA: '0 issue "letsencrypt.org"',
+  TXT: 'Un texto por línea. ArenaScope añade las comillas.', CAA: '0 issue "letsencrypt.org"',
 };
 const recordDialog = $('#recordDialog');
 const draftKey = 'nexo.dnsDraft';
@@ -28,7 +28,7 @@ async function dnsRequest(server, path, body) {
   if (response.ok) return result;
   throw Object.assign(new Error(result.error || 'No se pudo completar la petición.'), {status: response.status});
 }
-const dnsMessage = error => error.status ? error.message : 'Sin comunicación con Nexo.';
+const dnsMessage = error => error.status ? error.message : 'Sin comunicación con ArenaScope.';
 
 function signInAgain() {
   location.assign('/oidc/authenticate/?next=' + encodeURIComponent(location.pathname + location.search));

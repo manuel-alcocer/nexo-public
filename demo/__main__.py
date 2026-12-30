@@ -20,5 +20,5 @@ for method in ("zones", "load", "save"):
     setattr(dns.INTERNAL, method, getattr(data.INTERNAL, method))
 
 if __name__ == "__main__":
-    print("Nexo demo on http://127.0.0.1:8099")
+    print("ArenaScope demo on http://127.0.0.1:8099")
     make_server("127.0.0.1", 8099, application).serve_forever()
